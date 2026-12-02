@@ -100,16 +100,29 @@ describe('OctoFit data contract', () => {
       expect(first.workouts).toBeGreaterThanOrEqual(3);
       await mongoose.connect(mongo.getUri());
       const seededMona = await User.findOne({ email: 'mona@example.com' });
+      const seededAda = await User.findOne({ email: 'ada@example.com' });
       const seededTeam = await Team.findOne({ name: 'Octocats' });
+      const seededAdaTeam = await Team.findOne({ name: 'Mobility Makers' });
       const retainedPreviousTeam = await Team.findById(previousTeam._id);
       expect(seededMona).toBeTruthy();
+      expect(seededAda).toBeTruthy();
       expect(seededTeam).toBeTruthy();
+      expect(seededAdaTeam).toBeTruthy();
       expect(retainedPreviousTeam).toBeTruthy();
-      if (!seededMona || !seededTeam || !seededMona.team || !retainedPreviousTeam) throw new Error('Seed did not create linked Octocats fixtures');
+      if (!seededMona || !seededAda || !seededTeam || !seededMona.team || !seededAdaTeam || !retainedPreviousTeam) throw new Error('Seed did not create linked demo fixtures');
       expect(seededMona.team.toString()).toBe(seededTeam._id.toString());
       expect(seededTeam.members.map((member) => member.toString())).toContain(seededMona._id.toString());
+      expect(seededAda.team?.toString()).toBe(seededAdaTeam._id.toString());
+      expect(seededAdaTeam.members.map((member) => member.toString())).toContain(seededAda._id.toString());
       expect(retainedPreviousTeam.members.map((member) => member.toString())).not.toContain(seededMona._id.toString());
       expect(await Activity.exists({ user: seededMona._id, team: seededTeam._id, type: 'run' })).toBeTruthy();
+      expect(await Activity.exists({
+        user: seededAda._id,
+        team: seededAdaTeam._id,
+        type: 'walk',
+        occurredAt: new Date('2026-01-12T12:00:00.000Z'),
+      })).toBeTruthy();
+      expect(await Workout.exists({ title: 'Mobility Flow', focus: 'mobility' })).toBeTruthy();
       expect(await User.exists({ _id: sentinelUser._id })).toBeTruthy();
       expect(await Team.exists({ _id: sentinelTeam._id })).toBeTruthy();
       expect(await Activity.exists({ _id: sentinelActivity._id })).toBeTruthy();
